@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Схема Tower Defense</title>
-<meta name="claude:search" content="Інтерактивна схема коду гри Tower Defense на Rust і Bevy. Жива мапа показує, як ідуть вороги і ставляться башти, а діаграма потоку даних відкриває пояснення й код кожної системи. Піксельний стиль: трава, пісок, рожевий монстр. Architecture diagram, code map, repository overview.">
+<meta name="claude:search" content="Інтерактивна схема коду гри Tower Defense на Rust і Bevy. Жива мапа показує, як ідуть вороги і ставляться башти, а діаграма потоку даних відкриває пояснення й код кожної системи. Є список доробок із чекбоксами. Піксельний стиль: трава, пісок, рожевий монстр. Architecture diagram, code map, repository overview.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Rubik:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16140f);--ink:light-dark(#1f1440,#f5eed8);--grass:light-dark(#a3c92c,#263509);--sand:light-dark(#ffe09a,#41340f);--card:light-dark(#fff,#221e17);--line:light-dark(#1f1440,#8d8269);--pink:light-dark(#9c1fb8,#f39bff);--onpink:light-dark(#fff,#2a0833);--sys:light-dark(#f7dcff,#4b1d5a)}
@@ -73,17 +73,19 @@ button[aria-pressed=true]{background:var(--pink);color:var(--onpink);border-colo
 </div></section>
 
 <style>
-.todo{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:26px 40px}.todo p{margin:0}
+.todo{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:26px 40px}.todo p{margin:0}.todo li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.todo input{width:26px;height:26px;margin:0;accent-color:var(--pink);cursor:pointer}.todo label{cursor:pointer;display:block}.todo input:checked+div{opacity:.65}.todo input:checked+div label{text-decoration:line-through}
 </style>
 <section class="band"><div class="in">
 <h2>Що варто доробити</h2>
+<p id="tc" aria-live="polite"></p>
 <ul class="todo">
-<li><h3>Прибирати ворогів наприкінці шляху</h3><p>Зараз вони назавжди лишаються на останній точці, а нові додаються без обмежень. Це видно на мапі вгорі.</p></li>
-<li><h3>Навчити башту стріляти</h3><p><code>Tower</code> не має радіуса чи шкоди, а <code>Enemy</code> не має здоров'я.</p></li>
-<li><h3>Дати башті власний спрайт</h3><p>Місце й башта малюють той самий <code>tower/1.png</code>. Башта лише більша: масштаб 1.0 замість 0.6.</p></li>
-<li><h3>Перевіряти, що шлях не порожній</h3><p>Якщо в мапі немає шару <code>EnemyPath</code>, <code>spawn_enemy</code> впаде на <code>paths[0]</code>.</p></li>
-<li><h3>Брати розмір мапи з файлу</h3><p>Для камери прописано 480×320, хоча <code>load_paths</code> уже обчислює ці числа.</p></li>
-<li><h3>Розділити main.rs на модулі</h3><p>Природні межі: <code>map</code>, <code>enemy</code>, <code>tower</code>, <code>camera</code>.</p></li>
+<li><input type="checkbox" id="t-despawn"><div><h3><label for="t-despawn">Прибирати ворогів наприкінці шляху</label></h3><p>Зараз вони назавжди лишаються на останній точці, а нові додаються без обмежень. Це видно на мапі вгорі.</p></div></li>
+<li><input type="checkbox" id="t-shoot"><div><h3><label for="t-shoot">Навчити башту стріляти</label></h3><p><code>Tower</code> не має радіуса чи шкоди, а <code>Enemy</code> не має здоров'я.</p></div></li>
+<li><input type="checkbox" id="t-sprite"><div><h3><label for="t-sprite">Дати башті власний спрайт</label></h3><p>Місце й башта малюють той самий <code>tower/1.png</code>. Башта лише більша: масштаб 1.0 замість 0.6.</p></div></li>
+<li><input type="checkbox" id="t-path"><div><h3><label for="t-path">Перевіряти, що шлях не порожній</label></h3><p>Якщо в мапі немає шару <code>EnemyPath</code>, <code>spawn_enemy</code> впаде на <code>paths[0]</code>.</p></div></li>
+<li><input type="checkbox" id="t-size"><div><h3><label for="t-size">Брати розмір мапи з файлу</label></h3><p>Для камери прописано 480×320, хоча <code>load_paths</code> уже обчислює ці числа.</p></div></li>
+<li><input type="checkbox" id="t-modules"><div><h3><label for="t-modules">Розділити main.rs на модулі</label></h3><p>Природні межі: <code>map</code>, <code>enemy</code>, <code>tower</code>, <code>camera</code>.</p></div></li>
 </ul></div></section>
 
 <script>{
@@ -136,5 +138,9 @@ const lab=()=>$('play').textContent=run?'Пауза':'Запустити';
 $('play').onclick=()=>{run=!run;lab();if(run){last=performance.now();requestAnimationFrame(loop)}};
 $('reset').onclick=()=>{E=[];can=true;end=0;S.forEach(s=>s.o=false);step(0);draw()};
 cv.onclick=e=>{const r=cv.getBoundingClientRect(),b=cv.clientLeft,x=(e.clientX-r.left-b)/cv.clientWidth*480,y=(e.clientY-r.top-b)/cv.clientHeight*320;let hit=0;for(const s of S)if(!s.o&&Math.hypot(s.x-x,s.y-y)<30){s.o=true;hit=1}say(hit?'place_tower поставив башту.':'place_tower: поруч немає вільного місця.');draw()};
+const B=[...document.querySelectorAll('.todo input')],Q='tower-defense-todo';
+const cnt=()=>$('tc').textContent=`Зроблено ${B.filter(b=>b.checked).length} з ${B.length}. Позначки зберігаються лише в цьому браузері.`;
+try{const d=JSON.parse(localStorage.getItem(Q)||'[]');B.forEach(b=>b.checked=d.includes(b.id))}catch{}
+B.forEach(b=>b.onchange=()=>{cnt();try{localStorage.setItem(Q,JSON.stringify(B.filter(b=>b.checked).map(b=>b.id)))}catch{}});cnt();
 step(0);lab();draw();if(run)requestAnimationFrame(t=>{last=t;loop(t)});
 }</script></body></html>
